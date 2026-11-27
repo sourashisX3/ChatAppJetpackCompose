@@ -2,8 +2,10 @@ package com.android.chatapp.features.chat.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 import com.android.chatapp.core.network.ApiService
 import com.android.chatapp.core.network.model.AiChatRequest
@@ -28,17 +30,21 @@ class ChatViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _messages = MutableStateFlow(emptyList<MessageUi>())
-    val messages: kotlinx.coroutines.flow.StateFlow<List<MessageUi>> = _messages
+    val messages = _messages
 
     private val roomId = "demo-room-1"
     private val me = "me"
 
     fun loadMessages() {
         viewModelScope.launch {
-            val response = apiService.getMessages(roomId, page = 0, size = 50)
-            if (response.isSuccessful) {
-                response.body()?.messages?.let { msgs ->
-                    _messages.value = msgs.map { toUi(it) }
+            withContext(Dispatchers.IO) {
+                val response = apiService.getMessages(roomId, page = 0, size = 50)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        response.body()?.messages?.let { msgs ->
+                            _messages.value = msgs.map { toUi(it) }
+                        }
+                    }
                 }
             }
         }
@@ -55,38 +61,47 @@ class ChatViewModel @Inject constructor(
             timestamp = now,
             type = "USER"
         )
-        _messages.value = _messages.value + userMsg
+        val current = _messages.value
+        _messages.value = current + userMsg
 
         viewModelScope.launch {
-            val response = apiService.sendMessage(roomId, SendMessageRequest(text))
-            if (response.isSuccessful) {
-                response.body()?.let { saved ->
-                    val updated = _messages.value.map {
-                        if (it.id == userMsg.id) toUi(saved) else it
+            withContext(Dispatchers.IO) {
+                val response = apiService.sendMessage(roomId, SendMessageRequest(text))
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        response.body()?.let { saved ->
+                            val updated = _messages.value.map {
+                                if (it.id == userMsg.id) toUi(saved) else it
+                            }
+                            _messages.value = updated
+                        }
+                        fetchAiReply(text)
                     }
-                    _messages.value = updated
                 }
-                fetchAiReply(text)
             }
         }
     }
 
     private fun fetchAiReply(userText: String) {
         viewModelScope.launch {
-            val aiResponse = apiService.aiChat(AiChatRequest(userText))
-            val reply = if (aiResponse.isSuccessful) {
-                aiResponse.body()?.reply ?: "I'm here. What's next?"
-            } else {
-                "The AI is quiet right now. Try again in a moment."
+            val reply = withContext(Dispatchers.IO) {
+                val aiResponse = apiService.aiChat(AiChatRequest(userText))
+                if (aiResponse.isSuccessful) {
+                    aiResponse.body()?.reply ?: "I'm here. What's next?"
+                } else {
+                    "The AI is quiet right now. Try again in a moment."
+                }
             }
-            val now = java.time.Instant.now().toString()
-            _messages.value = _messages.value + MessageUi(
-                id = "ai-${System.currentTimeMillis()}",
-                text = reply,
-                isOwn = false,
-                timestamp = now,
-                type = "AI"
-            )
+            withContext(Dispatchers.Main) {
+                val now = java.time.Instant.now().toString()
+                _messages.value = _messages.value + MessageUi(
+                    id = "ai-${System.currentTimeMillis()}",
+                    text = reply,
+                    isOwn = false,
+                    timestamp = now,
+                    type = "AI"
+                )
+            }
         }
     }
 
