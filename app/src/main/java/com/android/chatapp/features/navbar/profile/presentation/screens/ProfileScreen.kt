@@ -1,131 +1,119 @@
 package com.android.chatapp.features.navbar.profile.presentation.screens
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.draw.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.android.chatapp.core.shared.miscellaneous.NoDataFoundScreen
+import com.android.chatapp.core.designsystem.RetroCard
+import com.android.chatapp.core.designsystem.RetroEmptyState
+import com.android.chatapp.core.designsystem.RetroSectionHeader
+import com.android.chatapp.core.designsystem.RetroScreen
+import com.android.chatapp.core.designsystem.RetroStat
+import com.android.chatapp.core.designsystem.RetroText
+import com.android.chatapp.core.designsystem.RetroTheme
+import com.android.chatapp.core.shared.components.AppButton
 import com.android.chatapp.features.navbar.profile.presentation.components.StoryBox
 import com.android.chatapp.features.navbar.profile.presentation.components.UserProfileDetails
+import com.android.chatapp.features.navbar.profile.presentation.components.UserPastStories
 
 @Composable
 fun ProfileScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    val textTheme = MaterialTheme.typography
     val gridState = rememberLazyGridState()
 
-    // Calculate scroll-based animations
-    val scrollOffset by remember {
-        derivedStateOf {
-            gridState.firstVisibleItemIndex * 100f + gridState.firstVisibleItemScrollOffset
-        }
-    }
-
-    // Animate profile header scale and alpha based on scroll
-    val headerScale by animateFloatAsState(
-        targetValue = if (scrollOffset > 50f) 0.85f else 1f,
-        animationSpec = tween(durationMillis = 300),
-        label = "headerScale"
-    )
-
-    val headerAlpha by animateFloatAsState(
-        targetValue = if (scrollOffset > 200f) 0.7f else 1f,
-        animationSpec = tween(durationMillis = 300),
-        label = "headerAlpha"
-    )
-
-    val itemCnt = 10
-
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        state = gridState,
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    RetroScreen(
+        modifier = modifier,
     ) {
-        // Header section with animation
-        item(span = { GridItemSpan(2) }) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .scale(headerScale)
-                    .alpha(headerAlpha),
-                horizontalAlignment = Alignment.CenterHorizontally
+        Column(
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            RetroSectionHeader(title = "Profile")
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
+
+            RetroCard(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = RetroTheme.spacing.lg),
+                header = "Player Profile",
             ) {
                 UserProfileDetails(
-                    userProfileImageUrl = "https://example.com/user/profile.jpg",
+                    userProfileImageUrl = "",
                     userName = "Sourashis Das",
-                    userEmail = "sourashisdas16@gmail.com",
+                    userEmail = "sourashis@example.com",
                     userPhone = "+1 234 567 890",
                     memberSince = "Jan 2020",
-                    bio = "This is a sample bio for the user profile. It can span multiple lines and provide information about the user."
+                    bio = "Retro chat pioneer. Building legendary conversations one message at a time.",
                 )
+                Spacer(modifier = Modifier.height(RetroTheme.spacing.md))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RetroStat(value = "42", label = "Messages")
+                    RetroStat(value = "12", label = "Friends")
+                    RetroStat(value = "7", label = "Streak")
+                }
+                Spacer(modifier = Modifier.height(RetroTheme.spacing.md))
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppButton(
+                        modifier = Modifier.width(220.dp),
+                        buttonName = "Edit Profile",
+                        onButtonClick = {},
+                        outlined = true,
+                    )
+                }
+                Spacer(modifier = Modifier.height(RetroTheme.spacing.md))
             }
-        }
 
-        // Spacer
-        item(span = { GridItemSpan(2) }) {
-            Spacer(modifier = Modifier.height(16.dp))
-        }
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
 
-        // Past Stories Title
-        item(span = { GridItemSpan(2) }) {
-            Text(
-                text = "Past Stories",
-                style = textTheme.titleLarge,
-                modifier = Modifier.padding(vertical = 8.dp)
+            RetroSectionHeader(
+                title = "Past Stories",
+                action = { /* see all */ },
             )
-        }
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
 
-        // Stories Grid or No Data
-        if (itemCnt == 0) {
-            item(span = { GridItemSpan(2) }) {
-                NoDataFoundScreen()
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                state = gridState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = RetroTheme.spacing.lg, vertical = RetroTheme.spacing.sm),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(RetroTheme.spacing.sm),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(RetroTheme.spacing.sm),
+            ) {
+                items(8) { _ ->
+                    StoryBox(
+                        modifier = Modifier,
+                        imageUrl = "",
+                        storyDate = "Jan 1, 2023",
+                    )
+                }
             }
-        } else {
-            items(itemCnt, span = { GridItemSpan(1) }) { _ ->
-                StoryBox(
-                    modifier = Modifier,
-                    imageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c3Rvcnl8ZW58MHx8MHx8fDA%3D&w=1000&q=800",
-                    storyDate = "Jan 1, 2023"
-                )
-            }
-        }
 
-        // Bottom Spacer
-        item(span = { GridItemSpan(2) }) {
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
+
+            RetroEmptyState(
+                title = "No stories yet",
+                message = "Capture your first adventure.",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = RetroTheme.spacing.lg)
+                    .height(140.dp),
+            )
         }
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-fun ProfileScreenPreview() {
-    ProfileScreen()
-}
-

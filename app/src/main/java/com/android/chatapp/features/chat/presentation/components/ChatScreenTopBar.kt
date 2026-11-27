@@ -6,54 +6,45 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.android.chatapp.core.designsystem.RetroAvatar
+import com.android.chatapp.core.designsystem.RetroPresence
+import com.android.chatapp.core.designsystem.RetroText
+import com.android.chatapp.core.designsystem.RetroTheme
+import com.android.chatapp.core.designsystem.RetroTopBar
 import com.android.chatapp.core.shared.components.BackButton
 import com.android.chatapp.core.shared.components.CallIcon
-import com.android.chatapp.core.shared.components.CommonTopBar
-import com.android.chatapp.core.shared.components.UserAvatar
-import com.android.chatapp.core.shared.components.UserAvatarStats
 import com.android.chatapp.core.shared.components.VideoCallIcon
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatScreenTopBar(
     userName: String,
     userStatus: String,
     onBackClick: () -> Unit,
     onCallClick: () -> Unit,
-    onVideoCallClick: () -> Unit
+    onVideoCallClick: () -> Unit,
 ) {
-
-    val textTheme = MaterialTheme.typography
-
-    CommonTopBar(
-        modifier = Modifier,
+    RetroTopBar(
+        title = userName,
+        navigationIcon = {
+            BackButton(modifier = Modifier.padding(end = 4.dp), onClick = onBackClick)
+        },
         titleContent = {
             ChatScreenTitleContent(
                 userName = userName,
                 userStatus = userStatus,
-                imageUrl = ""
-            )
-        },
-        navigationIcon = {
-            BackButton(
-                modifier = Modifier.padding(start = 16.dp),
-                onClick = onBackClick
+                imageUrl = "",
             )
         },
         actions = {
             CallIcon(onClick = onCallClick)
             Spacer(modifier = Modifier.width(4.dp))
             VideoCallIcon(onClick = onVideoCallClick)
-            Spacer(modifier = Modifier.width(16.dp))
-        }
+        },
     )
 }
 
@@ -63,27 +54,27 @@ fun ChatScreenTitleContent(
     userStatus: String,
     imageUrl: String,
 ) {
-
-    val textTheme = MaterialTheme.typography
-
     Row(
-        modifier = Modifier.padding(start = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.padding(start = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-
-        UserAvatar(
+        RetroAvatar(
             imageUrl = imageUrl,
-            modifier = Modifier.size(50.dp),
-            mode = UserAvatarStats.ONLINE
+            size = 42.dp,
+            presence = RetroPresence.Online,
         )
-
-        Column(
-            modifier = Modifier.padding(start = 8.dp)
-        ) {
-            Text(text = userName, style = textTheme.titleMedium)
-            Text(
+        Column(modifier = Modifier.padding(start = RetroTheme.spacing.sm)) {
+            RetroText(
+                text = userName,
+                style = RetroTheme.typography.title,
+                color = RetroTheme.colors.textPrimary,
+                maxLines = 1,
+            )
+            RetroText(
                 text = userStatus,
-                style = textTheme.bodySmall,
+                style = RetroTheme.typography.caption,
+                color = RetroTheme.colors.success,
+                maxLines = 1,
             )
         }
     }
@@ -92,11 +83,13 @@ fun ChatScreenTitleContent(
 @Preview(showBackground = true)
 @Composable
 fun ChatScreenTopBarPreview() {
-    ChatScreenTopBar(
-        userName = "Sourashis Das",
-        userStatus = "Online",
-        onBackClick = {},
-        onCallClick = {},
-        onVideoCallClick = {}
-    )
+    RetroTheme {
+        ChatScreenTopBar(
+            userName = "Sourashis Das",
+            userStatus = "Online",
+            onBackClick = {},
+            onCallClick = {},
+            onVideoCallClick = {},
+        )
+    }
 }

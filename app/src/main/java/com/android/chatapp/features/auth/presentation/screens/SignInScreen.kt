@@ -1,127 +1,136 @@
 package com.android.chatapp.features.auth.presentation.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
-import com.android.chatapp.R
-import com.android.chatapp.core.shared.components.AppTextField
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import com.android.chatapp.core.config.navigation.Screen
-import com.android.chatapp.features.auth.presentation.components.AuthBottomBar
-import com.android.chatapp.features.auth.presentation.components.AuthTopBar
-import com.android.chatapp.features.auth.presentation.components.OrDivider
-import com.android.chatapp.features.auth.presentation.components.SocialLoginButton
+import com.android.chatapp.core.designsystem.RetroBadge
+import com.android.chatapp.core.designsystem.RetroButton
+import com.android.chatapp.core.designsystem.RetroButtonVariant
+import com.android.chatapp.core.designsystem.RetroSectionHeader
+import com.android.chatapp.core.designsystem.RetroText
+import com.android.chatapp.core.designsystem.RetroTextField
+import com.android.chatapp.core.designsystem.RetroTheme
+import com.android.chatapp.core.shared.components.BackButton
+import com.android.chatapp.R
 
 @Composable
 fun SignInScreen(
     modifier: Modifier = Modifier,
-    navController: NavHostController
+    navController: NavHostController,
 ) {
-    val theme = MaterialTheme
-    val textTheme = theme.typography
-    val scrollState = rememberScrollState()
-    val emailController = remember { mutableStateOf("") }
-    val passwordController = remember { mutableStateOf("") }
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var type by remember { mutableStateOf("EMAIL") }
+    var identifier by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    var step by remember { mutableStateOf<AuthStep>(AuthStep.Request) }
 
-    // --- UI ---
-    Scaffold(
-        topBar = { AuthTopBar(onClick = { navController.popBackStack() }) },
-        bottomBar = {
-            AuthBottomBar(
-                buttonName = "Sign In",
-                text = "Don't have an account?",
-                textButtonName = "Sign Up",
-                onButtonClick = { navController.navigate(Screen.Home.route) },
-                onTextButtonClick = { navController.navigate(Screen.SignUp.route) }
+    val iconRes = if (type == "EMAIL") R.drawable.email_ic else R.drawable.phone_ic
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(RetroTheme.spacing.lg),
+    ) {
+        BackButton(
+            modifier = Modifier.padding(bottom = RetroTheme.spacing.xs),
+            onClick = { navController.navigate(Screen.Onboarding.route) },
+        )
+        RetroSectionHeader(title = when (step) {
+            AuthStep.Request -> "Sign In"
+            AuthStep.Verify -> "Verify Code"
+        })
+        Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
+        RetroText(
+            text = when (step) {
+                AuthStep.Request -> "Welcome back to EVO."
+                AuthStep.Verify -> "We sent a code to $identifier."
+            },
+            style = RetroTheme.typography.body,
+            color = RetroTheme.colors.textSecondary,
+        )
+        Spacer(modifier = Modifier.height(RetroTheme.spacing.md))
+
+        if (step == AuthStep.Request) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(RetroTheme.spacing.sm),
+            ) {
+                RetroButton(
+                    text = "EMAIL",
+                    onClick = { type = "EMAIL" },
+                    variant = if (type == "EMAIL") RetroButtonVariant.Primary else RetroButtonVariant.Outline,
+                    modifier = Modifier.weight(1f),
+                )
+                RetroButton(
+                    text = "PHONE",
+                    onClick = { type = "PHONE" },
+                    variant = if (type == "PHONE") RetroButtonVariant.Primary else RetroButtonVariant.Outline,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.md))
+            RetroTextField(
+                value = identifier,
+                onValueChange = { identifier = it },
+                placeholder = if (type == "EMAIL") "Enter your email" else "Enter your phone number",
+                leadingIcon = androidx.compose.ui.res.painterResource(iconRes),
+            )
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.md))
+            RetroButton(
+                text = "Send OTP",
+                onClick = { step = AuthStep.Verify },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            RetroTextField(
+                value = code,
+                onValueChange = { code = it },
+                placeholder = "••••••",
+                leadingIcon = androidx.compose.ui.res.painterResource(R.drawable.tick_ic),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                maxLines = 1,
+            )
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.md))
+            RetroButton(
+                text = "Verify & Continue",
+                onClick = { navController.navigate(Screen.Home.route) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
+            RetroButton(
+                text = "Resend code",
+                variant = RetroButtonVariant.Outline,
+                onClick = { step = AuthStep.Request },
+                modifier = Modifier.fillMaxWidth(),
             )
         }
-    ) { paddingValues ->
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .verticalScroll(state = scrollState)
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.Center
+        Spacer(modifier = Modifier.height(RetroTheme.spacing.xl))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "Let's join with us!",
-                style = textTheme.titleLarge
+            RetroText(
+                text = "New to EVO? ",
+                style = RetroTheme.typography.caption,
+                color = RetroTheme.colors.textSecondary,
             )
-            Text(text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.")
-            Spacer(modifier = Modifier.padding(top = 36.dp))
-
-            // --- Sign In Form ---
-            AppTextField(
-                modifier = Modifier,
-                value = emailController.value,
-                label = "Email",
-                placeholderText = "Enter your email",
-                leadingIcon = painterResource(R.drawable.email_ic),
-                onValueChange = { emailController.value = it },
+            RetroButton(
+                text = "Create account",
+                variant = RetroButtonVariant.Outline,
+                onClick = { navController.navigate(Screen.SignUp.route) },
             )
-            Spacer(modifier = Modifier.padding(top = 8.dp))
-            AppTextField(
-                modifier = Modifier,
-                value = passwordController.value,
-                label = "Password",
-                placeholderText = "Enter your password",
-                leadingIcon = painterResource(R.drawable.lock_ic),
-                trailingIcon = painterResource(
-                    if (passwordVisible) R.drawable.eye_ic else R.drawable.eye_crossed_ic
-                ),
-                onTrailingIconClick = { passwordVisible = !passwordVisible },
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(
-                    mask = '*'
-                ),
-                onValueChange = { passwordController.value = it },
-            )
-            // --- Social Login ---
-            Spacer(modifier = Modifier.padding(top = 36.dp))
-            OrDivider()
-            Spacer(modifier = Modifier.padding(top = 36.dp))
-
-            SocialLoginButton(
-                icon = painterResource(R.drawable.google_ic),
-                buttonName = "Sign in with Google",
-                onButtonClick = { /* TODO */ },
-            )
-            Spacer(modifier = Modifier.padding(top = 16.dp))
-            SocialLoginButton(
-                icon = painterResource(R.drawable.facebook_ic),
-                buttonName = "Sign in with Facebook",
-                onButtonClick = { /* TODO */ },
-            )
-
-            Spacer(modifier = Modifier.padding(bottom = 80.dp))
         }
     }
-}
-
-@Preview(showSystemUi = true)
-@Composable
-fun SignInScreenPreview() {
-    val navController = rememberNavController()
-    SignInScreen(navController = navController)
 }

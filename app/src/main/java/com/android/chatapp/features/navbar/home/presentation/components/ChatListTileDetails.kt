@@ -6,12 +6,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.android.chatapp.core.designsystem.RetroText
+import com.android.chatapp.core.designsystem.RetroTheme
 
 @Composable
 fun ChatListTileDetails(
@@ -21,45 +21,43 @@ fun ChatListTileDetails(
     timestamp: String,
     unreadMessageCount: String,
     isMessageRead: Boolean,
-    isMessageReadByRecipient: Boolean
+    isMessageReadByRecipient: Boolean,
 ) {
-
-    val textTheme = MaterialTheme.typography
-    val colorScheme = MaterialTheme.colorScheme
     val isUnreadMessage = unreadMessageCount != "0"
 
-    Column(
-        modifier = modifier
-    ) {
+    Column(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            RetroText(
                 text = userName,
+                style = RetroTheme.typography.title,
+                color = RetroTheme.colors.textPrimary,
                 maxLines = 1,
-                style = textTheme.titleMedium
             )
-            Text(
+            RetroText(
                 text = timestamp,
+                style = RetroTheme.typography.caption,
+                color = RetroTheme.colors.textMuted,
                 maxLines = 1,
-                style = textTheme.bodySmall
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             ChatUnreadMessages(
                 isMessageRead = isMessageRead,
                 lastMessage = lastMessage,
-                isMessageReadByRecipient = isMessageReadByRecipient
+                isMessageReadByRecipient = isMessageReadByRecipient,
             )
-            if (isUnreadMessage)
+            if (isUnreadMessage) {
                 ChatUnreadMessageCount(unreadMessageCount = unreadMessageCount)
+            }
         }
     }
 }

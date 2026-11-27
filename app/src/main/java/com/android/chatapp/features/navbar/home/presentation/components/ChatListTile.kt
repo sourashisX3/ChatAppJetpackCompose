@@ -1,23 +1,23 @@
 package com.android.chatapp.features.navbar.home.presentation.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.android.chatapp.core.shared.components.UserAvatar
-import com.android.chatapp.ui.theme.ChatAppTheme
+import com.android.chatapp.core.designsystem.RetroAvatar
+import com.android.chatapp.core.designsystem.RetroCard
+import com.android.chatapp.core.designsystem.RetroPresence
+import com.android.chatapp.core.designsystem.RetroText
+import com.android.chatapp.core.designsystem.RetroTheme
+import com.android.chatapp.core.shared.components.UserAvatarStats
 
 @Composable
 fun ChatListTile(
@@ -29,50 +29,77 @@ fun ChatListTile(
     unreadMessageCount: Int = 0,
     isMessageRead: Boolean = false,
     isMessageReadByRecipient: Boolean = false,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(80.dp)
-            .clip(RoundedCornerShape(16))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.CenterStart
+    RetroCard(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(RetroTheme.spacing.sm),
+        onClick = onClick,
     ) {
         Row(
-            modifier = Modifier.padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically
         ) {
-            UserAvatar(imageUrl = imageUrl)
-            Spacer(modifier = Modifier.width(8.dp))
-            ChatListTileDetails(
-                userName = userName,
-                lastMessage = lastMessage ?: "",
-                timestamp = timestamp,
-                unreadMessageCount = "$unreadMessageCount",
-                isMessageRead = isMessageRead,
-                isMessageReadByRecipient = isMessageReadByRecipient
+            RetroAvatar(
+                imageUrl = imageUrl,
+                size = 52.dp,
+                presence = if (isMessageReadByRecipient) RetroPresence.Online else null,
             )
+            Spacer(modifier = Modifier.width(RetroTheme.spacing.sm))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RetroText(
+                        text = userName,
+                        style = RetroTheme.typography.title,
+                        color = RetroTheme.colors.textPrimary,
+                        maxLines = 1,
+                    )
+                    RetroText(
+                        text = timestamp,
+                        style = RetroTheme.typography.caption,
+                        color = RetroTheme.colors.textMuted,
+                        maxLines = 1,
+                    )
+                }
+                Spacer(modifier = Modifier.padding(top = 2.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ChatUnreadMessages(
+                        modifier = Modifier.weight(1f),
+                        isMessageRead = isMessageRead,
+                        lastMessage = lastMessage ?: "",
+                        isMessageReadByRecipient = isMessageReadByRecipient,
+                    )
+                    if (unreadMessageCount > 0) {
+                        ChatUnreadMessageCount(unreadMessageCount = unreadMessageCount.toString())
+                    }
+                }
+            }
         }
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun ChatListTilePreview() {
-    ChatAppTheme {
+    RetroTheme {
         ChatListTile(
             imageUrl = "",
-            userName = "John Doe",
-            lastMessage = "Hey, how are you?",
+            userName = "Nova",
+            lastMessage = "Ready for the next quest?",
             timestamp = "2:30 PM",
             unreadMessageCount = 2,
             isMessageRead = true,
             isMessageReadByRecipient = true,
-            onClick = {}
+            onClick = {},
         )
     }
 }

@@ -1,98 +1,112 @@
-@file:Suppress("DEPRECATION")
-
 package com.android.chatapp.features.onboarding.presentation.screens
 
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.draw.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
-import com.android.chatapp.R
 import com.android.chatapp.core.config.navigation.Screen
-import com.android.chatapp.core.shared.components.AppButton
+import com.android.chatapp.core.designsystem.RetroBadge
+import com.android.chatapp.core.designsystem.RetroButton
+import com.android.chatapp.core.designsystem.RetroButtonVariant
+import com.android.chatapp.core.designsystem.RetroCard
+import com.android.chatapp.core.designsystem.RetroLogo
+import com.android.chatapp.core.designsystem.RetroScreen
+import com.android.chatapp.core.designsystem.RetroText
+import com.android.chatapp.core.designsystem.RetroTheme
 
 @Composable
 fun OnboardingScreen(
     modifier: Modifier = Modifier,
-    navController: NavHostController
+    navController: NavHostController,
 ) {
-    val composition by rememberLottieComposition(
-        LottieCompositionSpec.RawRes(R.raw.connect_with_us)
-    )
-    val progress by animateLottieCompositionAsState(
-        composition = composition,
-        iterations = LottieConstants.IterateForever
-    )
-    val scrollState = rememberScrollState()
-    val textTheme = MaterialTheme.typography
-
-    // --- UI ---
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(state = scrollState)
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+    RetroScreen(
+        modifier = modifier,
     ) {
-        LottieAnimation(
-            composition = composition,
-            progress = progress,
-            modifier = Modifier.size(300.dp)
-        )
-
-        Spacer(modifier = Modifier.size(16.dp))
-
-        Text(
-            text = "Welcome to the Onboarding Screen",
-            style = textTheme.titleLarge,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        Text(
-            text = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.",
-            style = textTheme.bodyMedium,
-            textAlign = TextAlign.Center,
-        )
-
-        AppButton(
+        Column(
             modifier = Modifier
-                .padding(top = 24.dp, bottom = 16.dp),
-            buttonName = "Sign in",
-            onButtonClick = { navController.navigate(Screen.SignIn.route) },
-        )
-
-        AppButton(
-            modifier = Modifier
-                .padding(bottom = 32.dp),
-            buttonName = "Create an account",
-            onButtonClick = { navController.navigate(Screen.SignUp.route) },
-            outlined = true,
-        )
+                .fillMaxSize()
+                .padding(RetroTheme.spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            RetroLogo()
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.xxl))
+            RetroText(
+                text = "Welcome to EVO",
+                style = RetroTheme.typography.headline,
+                color = RetroTheme.colors.textPrimary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
+            RetroText(
+                text = "Retro chat for modern legends.",
+                style = RetroTheme.typography.bodySmall,
+                color = RetroTheme.colors.textSecondary,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.xxl))
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(RetroTheme.spacing.sm),
+            ) {
+                items(listOf(
+                    Pair("Fast", "Lightweight and snappy."),
+                    Pair("Pixel", "Arcade-inspired UI."),
+                    Pair("Private", "OTP-based sign in."),
+                )) { feature ->
+                    RetroCard(
+                        modifier = Modifier.width(150.dp),
+                        header = null,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(RetroTheme.spacing.md),
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            RetroBadge(
+                                text = feature.first,
+                                color = RetroTheme.colors.primaryContainer,
+                                contentColor = RetroTheme.colors.onPrimaryContainer,
+                            )
+                            Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
+                            RetroText(
+                                text = feature.second,
+                                style = RetroTheme.typography.caption,
+                                color = RetroTheme.colors.textMuted,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                maxLines = 3,
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(RetroTheme.spacing.sm))
+                }
+            }
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.xxl))
+            RetroButton(
+                text = "Get Started",
+                onClick = { navController.navigate(Screen.SignIn.route) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(modifier = Modifier.height(RetroTheme.spacing.sm))
+            RetroButton(
+                text = "I already have an account",
+                variant = RetroButtonVariant.Outline,
+                onClick = { navController.navigate(Screen.SignIn.route) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun OnboardingScreenPreview() {
-    OnboardingScreen(navController = NavHostController(context = LocalContext.current))
 }

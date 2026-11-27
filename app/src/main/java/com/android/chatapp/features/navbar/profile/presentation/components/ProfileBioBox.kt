@@ -1,50 +1,40 @@
 package com.android.chatapp.features.navbar.profile.presentation.components
 
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.draw.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.android.chatapp.core.designsystem.RetroText
+import com.android.chatapp.core.designsystem.RetroTheme
+import com.android.chatapp.core.designsystem.retroHardShadow
 
 @Composable
 fun ProfileBioBox(
     modifier: Modifier = Modifier,
     text: String,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                color = colorScheme.primary.copy(alpha = 0.3f),
-                shape = RoundedCornerShape(16.dp)
-            )
-            .height(100.dp),
-        contentAlignment = Alignment.Center
+            .retroHardShadow(2.dp, 2.dp, RetroTheme.colors.outline, RetroTheme.shapes.card)
+            .clip(RetroTheme.shapes.card)
+            .background(RetroTheme.colors.surfaceVariant)
+            .border(RetroTheme.borders.default, RetroTheme.colors.outlineStrong, RetroTheme.shapes.card)
+            .padding(RetroTheme.spacing.lg),
     ) {
-        Text(
-            modifier = Modifier.padding(8.dp),
+        RetroText(
             text = text,
-            maxLines = 3,
-            textAlign = TextAlign.Center,
+            style = RetroTheme.typography.body,
+            color = RetroTheme.colors.textPrimary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ProfileBioBoxPreview() {
-    ProfileBioBox(
-        text = "This is a sample bio for the user profile. It can span multiple lines and provide information about the user."
-    )
 }
