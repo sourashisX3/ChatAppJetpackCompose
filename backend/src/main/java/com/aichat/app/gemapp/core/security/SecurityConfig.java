@@ -40,6 +40,10 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/chat/rooms/**",
+                                "/api/v1/chat/rooms").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/chat/**",
+                                "/api/v1/ai/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
